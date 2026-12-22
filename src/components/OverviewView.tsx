@@ -75,7 +75,7 @@ export function OverviewView({
               SECURITY <span className="text-[#C8F904]">BUILT INTO</span> THE OS
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-300">
-              Deterministic Linux controls enforce policy boundaries; local heuristics and Gemini
+              In the planned OS, Linux controls will enforce policy boundaries; local heuristics and Gemini
               correlation deliver explainable evidence with zero unrestricted root access.
             </p>
           </div>
