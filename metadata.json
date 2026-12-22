@@ -1,0 +1,8 @@
+{
+  "name": "GUARD AI — Security OS Prototype",
+  "description": "Interactive desktop shell simulator for GUARD AI demonstrating local threat detection, supervised daemon telemetry, and policy-gated reversible containment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
