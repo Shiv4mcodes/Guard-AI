@@ -57,7 +57,7 @@ export function ThreatScannerView({incidents, onRecordScan}: ThreatScannerViewPr
       if (!response.ok) {
         const failedResult: ThreatScanResult = {
           ...baseResult,
-          aiError: payload.error || 'Gemini enrichment request failed.',
+          aiError: payload.error || 'Groq enrichment request failed.',
         };
         setActiveResult(failedResult);
         onRecordScan(failedResult);
@@ -111,7 +111,7 @@ export function ThreatScannerView({incidents, onRecordScan}: ThreatScannerViewPr
           LOCAL MESSAGE &amp; URL THREAT SCANNER
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm text-zinc-400">
-          Combines deterministic lexical feature extraction with Gemini contextual reasoning. All
+          Combines deterministic lexical feature extraction with Groq contextual reasoning. All
           scores are illustrative until calibrated on a representative dataset.
         </p>
       </div>
@@ -274,7 +274,7 @@ export function ThreatScannerView({incidents, onRecordScan}: ThreatScannerViewPr
                 <div className="border-t border-zinc-800 pt-4">
                   <div className="flex items-center justify-between">
                     <h3 className="font-mono-tabular text-xs font-bold text-[#C8F904]">
-                      GEMINI THREAT CORRELATION
+                      GROQ THREAT CORRELATION
                     </h3>
                     <span className="font-mono-tabular text-xs text-zinc-500">
                       {activeResult.aiAnalysis.modelVersion}

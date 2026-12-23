@@ -108,7 +108,7 @@ export function createInitialOsState(): GuardOsState {
       policyId: 'verified-system-baseline',
       target: 'guard-agent.service',
       targetPid: 489,
-      decision: 'stimulated_start',
+      decision: 'simulated_start',
       modelVersion: 'os-baseline-0.1',
       evidence: [
         'Simulated service sandbox profile (planned for OS build)',

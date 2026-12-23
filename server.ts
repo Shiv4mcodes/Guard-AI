@@ -2,17 +2,11 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import {fileURLToPath} from 'url';
-import {GoogleGenAI} from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
-
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: {headers: {'User-Agent': 'aistudio-build'}},
-});
 
 interface ThreatAnalyzeBody {
   type?: 'url' | 'message';
@@ -90,6 +84,38 @@ const TELEMETRY_ANALYSIS_SCHEMA = {
   required: ['summary', 'riskAssessment', 'confidence', 'recommendedPolicyId'],
 };
 
+const GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
+
+async function generateJson(prompt: string, system: string, schema: object) {
+  const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: GROQ_MODEL,
+      messages: [
+        {role: 'system', content: system},
+        {role: 'user', content: prompt},
+      ],
+      reasoning_effort: 'low',
+      response_format: {
+        type: 'json_schema',
+        json_schema: {
+          name: 'analysis',
+          strict: true,
+          schema: {...schema, additionalProperties: false},
+        },
+      },
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!r.ok) throw new Error(`Groq ${r.status}: ${(await r.text()).slice(0, 200)}`);
+  const data = await r.json();
+  return {modelVersion: GROQ_MODEL, ...JSON.parse(data.choices[0].message.content)};
+}
+
 async function startServer() {
   const app = express();
   app.use(express.json({limit: '256kb'}));
@@ -98,7 +124,7 @@ async function startServer() {
     res.json({
       status: 'ok',
       service: 'guard-os-core',
-      geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
+      groqConfigured: Boolean(process.env.GROQ_API_KEY),
     });
   });
 
@@ -116,9 +142,9 @@ async function startServer() {
       return;
     }
 
-    if (!process.env.GEMINI_API_KEY) {
+    if (!process.env.GROQ_API_KEY) {
       res.status(503).json({
-        error: 'Gemini API key is not configured in server secrets.',
+        error: 'GROQ_API_KEY is not configured on the server.',
       });
       return;
     }
@@ -134,34 +160,16 @@ async function startServer() {
         `Remember: An anomaly is not proof of malware, and unknown reputation is not proof of safety. Never claim a live threat-feed match. Provide bounded, explainable evidence.`,
       ].join('\n');
 
-      const interaction = await ai.interactions.create({
-        model: 'gemini-4-hydrogen',
-        input: prompt,
-        system_instruction:
-          'You are the GUARD AI cloud-assisted threat analysis module. Output concise, explainable, conservative security assessments in structured JSON. Never fabricate live threat-feed hits or claim certainty beyond observed features.',
-        store: false,
-        generation_config: {thinking_level: 'low'},
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: THREAT_ANALYSIS_SCHEMA,
-        },
-      });
-
-      const rawText = interaction.output_text?.trim();
-      if (!rawText) {
-        res.status(502).json({error: 'Empty analysis response returned from Gemini.'});
-        return;
-      }
-
-      const parsed = JSON.parse(rawText);
-      res.json({
-        modelVersion: 'gemini-4-hydrogen',
-        ...parsed,
-      });
+      res.json(
+        await generateJson(
+          prompt,
+          'You are the GUARD AI cloud-assisted threat analysis module. Output concise, explainable, conservative security assessments in structured JSON. Never fabricate live threat-feed hits or claim certainty beyond observed features. Unknown reputation alone is not a reason to warn. Recommend allow unless there is a concrete risk indicator.',
+          THREAT_ANALYSIS_SCHEMA,
+        ),
+      );
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Threat analysis request failed.';
-      console.error('Gemini /api/analyze-threat error:', message);
+      console.error('AI /api/analyze-threat error:', message);
       res.status(502).json({error: message});
     }
   });
@@ -173,9 +181,9 @@ async function startServer() {
       return;
     }
 
-    if (!process.env.GEMINI_API_KEY) {
+    if (!process.env.GROQ_API_KEY) {
       res.status(503).json({
-        error: 'Gemini API key is not configured in server secrets.',
+        error: 'GROQ_API_KEY is not configured on the server.',
       });
       return;
     }
@@ -191,34 +199,16 @@ async function startServer() {
         'Summarize why this process should be monitored or gated for operator confirmation. Keep it factual and under 2 sentences.',
       ].join('\n');
 
-      const interaction = await ai.interactions.create({
-        model: 'gemini-4-hydrogen',
-        input: prompt,
-        system_instruction:
+      res.json(
+        await generateJson(
+          prompt,
           'You are the GUARD AI behavior correlation helper. Output concise JSON describing telemetry risk and recommended policy ID without claiming root authority.',
-        store: false,
-        generation_config: {thinking_level: 'low'},
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: TELEMETRY_ANALYSIS_SCHEMA,
-        },
-      });
-
-      const rawText = interaction.output_text?.trim();
-      if (!rawText) {
-        res.status(502).json({error: 'Empty telemetry analysis response from Gemini.'});
-        return;
-      }
-
-      const parsed = JSON.parse(rawText);
-      res.json({
-        modelVersion: 'gemini-4-hydrogen',
-        ...parsed,
-      });
+          TELEMETRY_ANALYSIS_SCHEMA,
+        ),
+      );
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Telemetry analysis request failed.';
-      console.error('Gemini /api/analyze-telemetry error:', message);
+      console.error('AI /api/analyze-telemetry error:', message);
       res.status(502).json({error: message});
     }
   });

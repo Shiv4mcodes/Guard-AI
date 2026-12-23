@@ -441,7 +441,7 @@ export default function App() {
       appendTerminalLines([
         {kind: 'output', text: 'Available GUARD AI commands:'},
         {kind: 'output', text: '  guardctl status                         Show core service & posture'},
-        {kind: 'output', text: '  guardctl scan <url-or-message>          Run Phase 1 local + Gemini scan'},
+        {kind: 'output', text: '  guardctl scan <url-or-message>          Run Phase 1 local + Groq scan'},
         {kind: 'output', text: '  guard-demo --trigger suspicious-process Launch Phase 2/3 test harness'},
         {kind: 'output', text: '  guard-demo --trigger benign-process     Launch verified baseline worker'},
         {kind: 'output', text: '  guardctl recover                        Rollback contained test process'},
@@ -559,11 +559,11 @@ export default function App() {
           appendTerminalLines([
             {
               kind: 'output',
-              text: `[gemini-4-hydrogen] ${scan.aiAnalysis.threatCategory}: ${scan.aiAnalysis.reasoning}`,
+              text: `[${scan.aiAnalysis.modelVersion}] ${scan.aiAnalysis.threatCategory}: ${scan.aiAnalysis.reasoning}`,
             },
           ]);
         } else {
-          scan.aiError = data.error || 'Gemini enrichment error';
+          scan.aiError = data.error || 'Groq enrichment error';
           appendTerminalLines([{kind: 'warning', text: `[ai-warning] ${scan.aiError}`}]);
         }
       } catch (err: unknown) {

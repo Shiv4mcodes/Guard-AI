@@ -155,7 +155,7 @@ export function DaemonTelemetryView({
               {latestTelemetry.aiSummary ? (
                 <p className="text-zinc-300 leading-relaxed">
                   <span className="font-mono-tabular font-bold text-[#C8F904]">
-                    GEMINI CORRELATION:
+                    GROQ CORRELATION:
                   </span>{' '}
                   {latestTelemetry.aiSummary}
                 </p>

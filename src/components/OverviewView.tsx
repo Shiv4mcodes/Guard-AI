@@ -75,7 +75,7 @@ export function OverviewView({
               SECURITY <span className="text-[#C8F904]">BUILT INTO</span> THE OS
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-300">
-              In the planned OS, Linux controls will enforce policy boundaries; local heuristics and Gemini
+              In the planned OS, Linux controls will enforce policy boundaries; local heuristics and Groq
               correlation deliver explainable evidence with zero unrestricted root access.
             </p>
           </div>
@@ -180,7 +180,7 @@ export function OverviewView({
         <div className="bg-[#0A0C10] p-5">
           <span className="font-mono-tabular text-xs text-zinc-400">AI ENGINE &amp; TELEMETRY</span>
           <p className="mt-2 text-sm font-semibold text-zinc-100">
-            Hybrid Local Heuristics + Gemini Correlation
+            Hybrid Local Heuristics + Groq Correlation
           </p>
           <p className="mt-1 font-mono-tabular text-xs text-zinc-500">
             {latestIncident
@@ -221,7 +221,7 @@ export function OverviewView({
               </p>
               <p className="mt-3 text-xs leading-relaxed text-zinc-400">
                 Inspect synthetic phishing messages or URLs, review deterministic evidence, and
-                enrich with Gemini threat reasoning.
+                enrich with Groq threat reasoning.
               </p>
             </div>
             <button

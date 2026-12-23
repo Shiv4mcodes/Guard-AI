@@ -85,7 +85,7 @@ export function PolicyGateModal({
           {gate.aiSummary && (
             <div className="border-t border-zinc-800 pt-3">
               <p className="font-mono-tabular font-bold text-[#C8F904]">
-                GEMINI TELEMETRY CORRELATION
+                GROQ TELEMETRY CORRELATION
               </p>
               <p className="mt-1 leading-relaxed text-zinc-300">{gate.aiSummary}</p>
             </div>
